@@ -1,4 +1,3 @@
-
 from question_model import Question
 
 
@@ -8,7 +7,8 @@ def json_to_question(data: dict) -> Question:
         text=data["text"],
         image=data.get("image"),
         position=data.get("position"),
-        id=data.get("id")
+        id=data.get("id"),
+        possible_answers=data.get("possibleAnswers", [])
     )
 
 
@@ -18,5 +18,6 @@ def question_to_json(question: Question) -> dict:
         "title": question.title,
         "text": question.text,
         "image": question.image,
-        "position": question.position
+        "position": question.position,
+        "possibleAnswers": question.possible_answers
     }

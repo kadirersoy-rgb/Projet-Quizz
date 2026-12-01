@@ -48,8 +48,8 @@ def PostQuestion():
     try:
         question = json_to_question(payload)
         question_id = add_question(question)
-    except ValueError:
-        return {"error": "Invalid position"}, 400
+    except ValueError as e:
+        return {"error": str(e)}, 400
 
     return {"id": question_id}, 200
 

@@ -1,8 +1,7 @@
+
 import sqlite3
 from pathlib import Path
-
 from question_model import Question
-
 
 DB_PATH = Path(__file__).resolve().parent / "quiz.db"
 
@@ -10,6 +9,7 @@ DB_PATH = Path(__file__).resolve().parent / "quiz.db"
 def get_connection():
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
 
@@ -28,7 +28,41 @@ def insert_question(cursor, question: Question):
     )
 
     question.id = cursor.lastrowid
+
+    insert_answers(cursor, question)
+
     return question
+
+
+def insert_answers(cursor, question: Question):
+    if not isinstance(question.possible_answers, list):
+        raise ValueError("Invalid possibleAnswers")
+
+    for index, answer in enumerate(question.possible_answers):
+        if (
+            not isinstance(answer, dict)
+            or not isinstance(answer.get("text"), str)
+            or not isinstance(answer.get("isCorrect"), bool)
+        ):
+            raise ValueError("Invalid answer")
+
+        cursor.execute(
+            """
+            INSERT INTO answers (
+                question_id,
+                text,
+                is_correct,
+                answer_order
+            )
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                question.id,
+                answer["text"],
+                int(answer["isCorrect"]),
+                index + 1
+            )
+        )
 
 
 def row_to_question(row):
