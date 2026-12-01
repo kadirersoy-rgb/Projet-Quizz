@@ -6,7 +6,11 @@ from flask import Flask, request
 from flask_cors import CORS
 from dotenv import load_dotenv
 from jwt_utils import build_token, decode_token, JwtError
-from questions import add_question
+from questions import (
+    add_question,
+    get_question_by_id,
+    get_question_by_position
+)
 from question_model import Question
 from question_serializer import json_to_question, question_to_json
 
@@ -97,6 +101,32 @@ def Login():
 def hello_world():
     x = 'world'
     return f"Hello, {x}"
+
+
+
+@app.route('/questions/<int:question_id>', methods=['GET'])
+def GetQuestionById(question_id):
+    question = get_question_by_id(question_id)
+
+    if question is None:
+        return "Not Found", 404
+
+    return question_to_json(question), 200
+
+
+@app.route('/questions', methods=['GET'])
+def GetQuestionByPosition():
+    position = request.args.get('position', type=int)
+
+    if position is None:
+        return {"error": "Invalid position"}, 400
+
+    question = get_question_by_position(position)
+
+    if question is None:
+        return "Not Found", 404
+
+    return question_to_json(question), 200
 
 
 if __name__ == "__main__":

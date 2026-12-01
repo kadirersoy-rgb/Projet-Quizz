@@ -1,5 +1,10 @@
 from question_model import Question
-from question_repository import get_connection, insert_question
+from question_repository import (
+    get_connection,
+    insert_question,
+    row_to_question,
+    select_answers
+)
 
 
 def add_question(question: Question):
@@ -75,3 +80,42 @@ def add_question(question: Question):
 
     finally:
         connection.close()
+
+
+def _get_question(query, value):
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+        cursor.execute("BEGIN")
+
+        cursor.execute(query, (value,))
+        row = cursor.fetchone()
+
+        if row is None:
+            return None
+
+        question = row_to_question(row)
+
+        question.possible_answers = select_answers(
+            cursor, question.id
+        )
+
+        return question
+
+    finally:
+        connection.close()
+
+
+def get_question_by_id(question_id: int):
+    return _get_question(
+        "SELECT * FROM questions WHERE id = ?",
+        question_id
+    )
+
+
+def get_question_by_position(position: int):
+    return _get_question(
+        "SELECT * FROM questions WHERE position = ?",
+        position
+    )

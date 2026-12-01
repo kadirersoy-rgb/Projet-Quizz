@@ -73,3 +73,28 @@ def row_to_question(row):
         text=row["text"],
         image=row["image"]
     )
+
+
+def select_answers(cursor, question_id: int):
+    cursor.execute(
+        """
+        SELECT text, is_correct
+        FROM answers
+        WHERE question_id = ?
+        ORDER BY answer_order ASC
+        """,
+        (question_id,)
+    )
+
+    rows = cursor.fetchall()
+
+    answers = []
+
+    for row in rows:
+        answers.append({
+            "text": row["text"],
+            "isCorrect": bool(row["is_correct"])
+        })
+
+    return answers
+
