@@ -11,7 +11,8 @@ from questions import (
     get_question_by_id,
     get_question_by_position,
     delete_question,
-    delete_all_questions
+    delete_all_questions,
+    update_question
 )
 from question_model import Question
 from question_serializer import json_to_question, question_to_json
@@ -158,6 +159,37 @@ def DeleteAllQuestions():
         return "Unauthorized", 401
 
     delete_all_questions()
+
+    return "", 204
+
+
+@app.route('/questions/<int:question_id>', methods=['PUT'])
+def UpdateQuestion(question_id):
+
+    if not is_authenticated():
+        return "Unauthorized", 401
+
+    payload = request.get_json(silent=True)
+
+    if not isinstance(payload, dict):
+        return {"error": "Invalid JSON"}, 400
+
+    title = payload.get("title")
+    text = payload.get("text")
+
+    if not isinstance(title, str) or not isinstance(text, str):
+        return {"error": "Invalid question"}, 400
+
+    question = json_to_question(payload)
+
+    try:
+        updated = update_question(question_id, question)
+
+    except ValueError as e:
+        return {"error": str(e)}, 400
+
+    if not updated:
+        return "Not Found", 404
 
     return "", 204
 

@@ -98,3 +98,31 @@ def select_answers(cursor, question_id: int):
 
     return answers
 
+
+def update_question_data(cursor, question: Question):
+    cursor.execute(
+        """
+        UPDATE questions
+        SET title = ?,
+            text = ?,
+            image = ?,
+            position = ?
+        WHERE id = ?
+        """,
+        (
+            question.title,
+            question.text,
+            question.image,
+            question.position,
+            question.id
+        )
+    )
+
+    cursor.execute(
+        "DELETE FROM answers WHERE question_id = ?",
+        (question.id,)
+    )
+
+    insert_answers(cursor, question)
+
+

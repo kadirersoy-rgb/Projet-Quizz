@@ -1,9 +1,11 @@
 from question_model import Question
+
 from question_repository import (
     get_connection,
     insert_question,
     row_to_question,
-    select_answers
+    select_answers,
+    update_question_data
 )
 
 
@@ -189,6 +191,108 @@ def delete_all_questions():
         cursor.execute("DELETE FROM questions")
 
         connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def update_question(question_id: int, question: Question):
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+        cursor.execute("BEGIN IMMEDIATE")
+
+        cursor.execute(
+            "SELECT position FROM questions WHERE id = ?",
+            (question_id,)
+        )
+
+        row = cursor.fetchone()
+
+        if row is None:
+            connection.rollback()
+            return False
+
+        old_position = row["position"]
+        new_position = question.position
+
+        cursor.execute("SELECT COUNT(*) FROM questions")
+        count = cursor.fetchone()[0]
+
+        if (
+            not isinstance(new_position, int)
+            or isinstance(new_position, bool)
+            or new_position < 1
+            or new_position > count
+        ):
+            raise ValueError("Invalid position")
+
+        if old_position != new_position:
+
+            # Libération temporaire de l'ancienne position
+            cursor.execute(
+                "UPDATE questions SET position = 0 WHERE id = ?",
+                (question_id,)
+            )
+
+            if new_position < old_position:
+
+                cursor.execute(
+                    """
+                    SELECT id FROM questions
+                    WHERE position >= ? AND position < ?
+                    ORDER BY position DESC
+                    """,
+                    (new_position, old_position)
+                )
+
+                rows = cursor.fetchall()
+
+                for row in rows:
+                    cursor.execute(
+                        """
+                        UPDATE questions
+                        SET position = position + 1
+                        WHERE id = ?
+                        """,
+                        (row["id"],)
+                    )
+
+            else:
+
+                cursor.execute(
+                    """
+                    SELECT id FROM questions
+                    WHERE position > ? AND position <= ?
+                    ORDER BY position ASC
+                    """,
+                    (old_position, new_position)
+                )
+
+                rows = cursor.fetchall()
+
+                for row in rows:
+                    cursor.execute(
+                        """
+                        UPDATE questions
+                        SET position = position - 1
+                        WHERE id = ?
+                        """,
+                        (row["id"],)
+                    )
+
+        question.id = question_id
+
+        update_question_data(cursor, question)
+
+        connection.commit()
+
+        return True
 
     except Exception:
         connection.rollback()
