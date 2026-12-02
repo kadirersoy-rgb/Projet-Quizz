@@ -119,3 +119,81 @@ def get_question_by_position(position: int):
         "SELECT * FROM questions WHERE position = ?",
         position
     )
+
+
+def delete_question(question_id: int):
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+        cursor.execute("BEGIN IMMEDIATE")
+
+        cursor.execute(
+            "SELECT position FROM questions WHERE id = ?",
+            (question_id,)
+        )
+
+        row = cursor.fetchone()
+
+        if row is None:
+            connection.rollback()
+            return False
+
+        position = row["position"]
+
+        cursor.execute(
+            "DELETE FROM questions WHERE id = ?",
+            (question_id,)
+        )
+
+        # Décalage des questions suivantes
+        cursor.execute(
+            """
+            SELECT id FROM questions
+            WHERE position > ?
+            ORDER BY position ASC
+            """,
+            (position,)
+        )
+
+        rows = cursor.fetchall()
+
+        for row in rows:
+            cursor.execute(
+                """
+                UPDATE questions
+                SET position = position - 1
+                WHERE id = ?
+                """,
+                (row["id"],)
+            )
+
+        connection.commit()
+        return True
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def delete_all_questions():
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+        cursor.execute("BEGIN IMMEDIATE")
+
+        cursor.execute("DELETE FROM questions")
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+

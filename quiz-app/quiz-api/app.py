@@ -9,7 +9,9 @@ from jwt_utils import build_token, decode_token, JwtError
 from questions import (
     add_question,
     get_question_by_id,
-    get_question_by_position
+    get_question_by_position,
+    delete_question,
+    delete_all_questions
 )
 from question_model import Question
 from question_serializer import json_to_question, question_to_json
@@ -20,19 +22,25 @@ load_dotenv()
 app = Flask(__name__)
 CORS(app)
 
-@app.route('/questions', methods=['POST'])
-def PostQuestion():
-    # Récupérer le token depuis Authorization
-    authorization = request.headers.get('Authorization')
 
-    if not authorization or not authorization.startswith('Bearer '):
-        return "Unauthorized", 401
+def is_authenticated():
+    authorization = request.headers.get("Authorization")
 
-    token = authorization.split(' ', 1)[1]
+    if not authorization or not authorization.startswith("Bearer "):
+        return False
+
+    token = authorization.split(" ", 1)[1]
 
     try:
-        decode_token(token)
+        return decode_token(token) == "quiz-app-admin"
+
     except JwtError:
+        return False
+
+@app.route('/questions', methods=['POST'])
+def PostQuestion():
+
+    if not is_authenticated():
         return "Unauthorized", 401
 
     # Récupérer les informations de la question
@@ -127,6 +135,31 @@ def GetQuestionByPosition():
         return "Not Found", 404
 
     return question_to_json(question), 200
+
+
+@app.route('/questions/<int:question_id>', methods=['DELETE'])
+def DeleteQuestion(question_id):
+
+    if not is_authenticated():
+        return "Unauthorized", 401
+
+    deleted = delete_question(question_id)
+
+    if not deleted:
+        return "Not Found", 404
+
+    return "", 204
+
+
+@app.route('/questions/all', methods=['DELETE'])
+def DeleteAllQuestions():
+
+    if not is_authenticated():
+        return "Unauthorized", 401
+
+    delete_all_questions()
+
+    return "", 204
 
 
 if __name__ == "__main__":
