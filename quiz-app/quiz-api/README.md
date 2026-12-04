@@ -2,19 +2,27 @@
 
 API Flask du projet Quiz Football (ESIEE Paris — Kadir ERSOY et Mohamed FARAH).
 
-## 1. Lancer l'API avec Docker
+## 1. Prérequis
 
-Prérequis : Docker Desktop démarré et Postman pour les tests.
+- Docker Desktop installé et démarré.
+- Postman (application Desktop ou extension Postman pour VS Code).
+- Importer dans Postman les trois fichiers présents dans le dossier `postman/` :
+  - La collection `Quiz TDD` : tests de l'API fournis par le professeur.
+  - La collection `Data generation` : génération des 20 questions sur le football.
+  - L'environnement `Quiz.postman_environment.json` : variables Postman préconfigurées.
+- Sélectionner l'environnement `Quiz - Local` dans Postman. Aucune variable Postman n'est à renseigner manuellement.
 
-Depuis le dossier `quiz-app/quiz-api`, ouvrir un terminal Git Bash.
+## 2. Lancer l'API avec Docker
 
-**Configurer l'environnement** (uniquement si le fichier `.env` n'existe pas) :
+Ouvrir un terminal Git Bash dans le dossier `quiz-app/quiz-api`.
+
+**Configurer le fichier `.env`** (uniquement s'il n'existe pas) :
 
 ```bash
 cp .env.example .env
 ```
 
-Conserver la valeur de `ADMIN_PASSWORD_MD5` sans guillemets dans le fichier `.env`.
+Conserver le hash `ADMIN_PASSWORD_MD5` sans guillemets. Le fichier `.env.example` reste inchangé.
 
 **Construire l'image Docker :**
 
@@ -28,36 +36,32 @@ docker image build -t quiz-local-api .
 docker container run -it --rm --env-file .env -p 5000:5000 --name quiz-local-api quiz-local-api
 ```
 
-API accessible sur : http://localhost:5000
+- Adresse de l'API : http://localhost:5000
+- Vérification : http://localhost:5000/quiz-info
+- Arrêt du conteneur : `Ctrl+C`.
 
-Vérification : http://localhost:5000/quiz-info
+## 3. Tester l'API et générer le quiz
 
-Pour arrêter le conteneur, utiliser `Ctrl+C`.
+Une fois le conteneur démarré, sélectionner l'environnement `Quiz - Local` dans Postman :
 
-## 2. Générer les questions et tester l'API
+1. Exécuter la collection `Quiz TDD` pour tester l'API (facultatif pour simplement jouer au quiz).
+2. Exécuter la collection `Data generation` pour générer les 20 questions.
 
-Importer les deux collections du dossier `postman/` et configurer l'environnement Postman :
+Utiliser le Collection Runner (une seule itération) ou exécuter les requêtes dans leur ordre d'apparition. Le token JWT est récupéré automatiquement lors du login.
 
-| Variable | Valeur |
-| --- | --- |
-| `baseUrl` | `http://127.0.0.1:5000` |
-| `pwd` | Mot de passe administrateur de démonstration (en clair) |
-| `access_token` | Vide, renseigné automatiquement au login |
-
-- `Quiz TDD` : exécuter les tests du professeur.
-- `Data generation` : générer les 20 questions sur le football après les tests.
-
-Exécuter les collections dans l'ordre des requêtes, avec une seule itération.
-
-Après la génération, `/quiz-info` doit retourner :
+Après la génération, `GET /quiz-info` doit retourner :
 
 ```json
 {"size": 20, "scores": []}
 ```
 
-## 3. Lancer sans Docker (Windows)
+## 4. Diagramme de la base de données
 
-Avec Python 3.13 et le fichier `.env` configuré, depuis Git Bash :
+Le schéma relationnel de la base SQLite est disponible dans le dossier [`docs/`](docs/diagramme-BDD.pdf). Il présente les tables `questions`, `answers` et `participations`, leurs champs et leurs relations.
+
+## 5. Lancer sans Docker (Windows, facultatif)
+
+Avec Python 3.13 installé et le fichier `.env` configuré, depuis Git Bash :
 
 ```bash
 python -m venv .venv
@@ -67,8 +71,9 @@ python -m venv .venv
 
 ## À savoir
 
-- La base SQLite est créée automatiquement au démarrage.
-- Les données du conteneur sont perdues à son arrêt (`--rm`). Relancer `Data generation` pour retrouver les questions.
+- Le fichier `quiz.db` n'est pas nécessaire au préalable : la base et ses tables sont créées automatiquement.
+- Les données du conteneur sont perdues à son arrêt (`--rm`). Relancer `Data generation` pour retrouver les questions, également après les tests du professeur.
 - Reconstruire l'image Docker après une modification du code.
 - Ne pas lancer Flask localement et Docker simultanément sur le port 5000.
-- Les fichiers `.env` et `quiz.db` ne doivent pas être versionnés. Le fichier `.env.example` reste disponible dans Git.
+- Ne pas versionner `.env` ni `quiz.db`. Conserver `.env.example` dans Git.
+- L'environnement Postman contient le mot de passe de démonstration du TP. Il est réservé au projet et le dépôt doit rester privé.
