@@ -16,6 +16,11 @@ from questions import (
 )
 from question_model import Question
 from question_serializer import json_to_question, question_to_json
+from participations import (
+    add_participation,
+    clear_participations,
+    get_quiz_info
+)
 
 # Charger les variables du fichier .env
 load_dotenv()
@@ -69,7 +74,7 @@ def PostQuestion():
 
 @app.route('/quiz-info', methods=['GET'])
 def GetQuizInfo():
-    return {"size": 0, "scores": []}, 200
+    return get_quiz_info(), 200
 
 
 @app.route('/login', methods=['POST'])
@@ -193,6 +198,36 @@ def UpdateQuestion(question_id):
 
     return "", 204
 
+
+@app.route('/participations', methods=['POST'])
+def PostParticipation():
+
+    payload = request.get_json(silent=True)
+
+    if not isinstance(payload, dict):
+        return {"error": "Invalid JSON"}, 400
+
+    player_name = payload.get("playerName")
+    answers = payload.get("answers")
+
+    try:
+        result = add_participation(player_name, answers)
+
+    except ValueError as e:
+        return {"error": str(e)}, 400
+
+    return result, 200
+
+
+@app.route('/participations/all', methods=['DELETE'])
+def DeleteAllParticipations():
+
+    if not is_authenticated():
+        return "Unauthorized", 401
+
+    clear_participations()
+
+    return "", 204
 
 if __name__ == "__main__":
     app.run()
