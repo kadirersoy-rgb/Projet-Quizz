@@ -21,6 +21,7 @@ from participations import (
     clear_participations,
     get_quiz_info
 )
+from database import initialize_database
 
 # Charger les variables du fichier .env
 load_dotenv()
@@ -28,6 +29,7 @@ load_dotenv()
 app = Flask(__name__)
 CORS(app)
 
+initialize_database()
 
 def is_authenticated():
     authorization = request.headers.get("Authorization")
@@ -228,6 +230,18 @@ def DeleteAllParticipations():
     clear_participations()
 
     return "", 204
+
+
+@app.route('/rebuild-db', methods=['POST'])
+def RebuildDb():
+
+    if not is_authenticated():
+        return "Unauthorized", 401
+
+    initialize_database(reset=True)
+
+    return "Ok", 200
+
 
 if __name__ == "__main__":
     app.run()
