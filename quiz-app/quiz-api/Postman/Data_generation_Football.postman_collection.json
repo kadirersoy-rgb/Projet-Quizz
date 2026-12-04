@@ -1,0 +1,1298 @@
+{
+  "info": {
+    "name": "Data generation",
+    "description": "Quiz Football — 20 questions, quatre réponses, une correcte. Exécuter avec un environnement contenant baseUrl et pwd. La deuxième requête reconstruit la base et efface les données existantes. Les illustrations schématiques sont originales et intégrées en data URLs PNG. Sources factuelles : IFAB (Lois du Jeu), FIFA (palmarès Coupe du monde et Soulier d’or), UEFA (palmarès C1, EURO, Ballon d’Or), Premier League (saisons 2003/04 et 2015/16).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Connexion administrateur",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"{{pwd}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Connexion réussie\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const token = pm.response.json().token;",
+              "    pm.test(\"JWT reçu\", () => pm.expect(token).to.be.a(\"string\").and.not.empty);",
+              "    if (typeof token === \"string\" && token.length > 0) {",
+              "        pm.environment.set(\"access_token\", token);",
+              "    } else { pm.execution.setNextRequest(null); }",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Reconstruction de la base (efface toutes les données)",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/rebuild-db",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rebuild-db"
+          ]
+        },
+        "description": "ATTENTION : supprime toutes les questions, réponses et participations existantes. À utiliser sur une base de développement ou après sauvegarde."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Base reconstruite\", () => { pm.response.to.have.status(200); pm.expect(pm.response.text()).to.equal(\"Ok\"); });",
+              "if (pm.response.code !== 200 || pm.response.text() !== \"Ok\") pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 01 - Les bases",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Les bases\",\n  \"text\": \"Combien de joueurs une équipe de football à onze peut-elle aligner sur le terrain au coup d’envoi ?\",\n  \"image\": \"data:image/png;base64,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\",\n  \"position\": 1,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"9\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"11\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"10\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"12\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 02 - Temps réglementaire",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Temps réglementaire\",\n  \"text\": \"Quelle est la durée réglementaire d’un match de football senior, hors temps additionnel et prolongation ?\",\n  \"image\": \"\",\n  \"position\": 2,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"60 minutes\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"80 minutes\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"100 minutes\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"90 minutes\",\n      \"isCorrect\": true\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 03 - Le penalty",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Le penalty\",\n  \"text\": \"À quelle distance de la ligne de but se situe le point de penalty ?\",\n  \"image\": \"data:image/png;base64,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\",\n  \"position\": 3,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"11 mètres\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"9 mètres\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"10 mètres\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"12 mètres\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 04 - Discipline",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Discipline\",\n  \"text\": \"Quelle est la sanction pour un joueur qui reçoit un deuxième carton jaune au cours du même match professionnel ?\",\n  \"image\": \"\",\n  \"position\": 4,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Un simple avertissement verbal\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Un remplacement obligatoire\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Une exclusion du terrain\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Une suspension de cinq minutes\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 05 - Mondial 2018",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Mondial 2018\",\n  \"text\": \"Quelle sélection a remporté la Coupe du monde masculine 2018 ?\",\n  \"image\": \"data:image/png;base64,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\",\n  \"position\": 5,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Croatie\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"France\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Belgique\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Allemagne\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 06 - EURO 2016",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"EURO 2016\",\n  \"text\": \"Quelle sélection a remporté l’EURO masculin 2016 ?\",\n  \"image\": \"\",\n  \"position\": 6,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Portugal\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"France\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Espagne\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Allemagne\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 07 - Mondial 2022",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Mondial 2022\",\n  \"text\": \"Quelle sélection a remporté la Coupe du monde masculine 2022 ?\",\n  \"image\": \"\",\n  \"position\": 7,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Brésil\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"France\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Croatie\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Argentine\",\n      \"isCorrect\": true\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 08 - Mondial 2010",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Mondial 2010\",\n  \"text\": \"Quelle sélection a remporté la Coupe du monde masculine 2010 ?\",\n  \"image\": \"\",\n  \"position\": 8,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Pays-Bas\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Allemagne\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Espagne\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Italie\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 09 - La finale de 1998",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"La finale de 1998\",\n  \"text\": \"Sur quel score la France a-t-elle battu le Brésil en finale de la Coupe du monde 1998 ?\",\n  \"image\": \"\",\n  \"position\": 9,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"3-0\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"2-0\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"3-1\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"2-1\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 10 - Mondial 2006",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Mondial 2006\",\n  \"text\": \"Quelle sélection a remporté la Coupe du monde masculine 2006 ?\",\n  \"image\": \"\",\n  \"position\": 10,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"France\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Allemagne\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Brésil\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Italie\",\n      \"isCorrect\": true\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 11 - L’Europe en 1993",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"L’Europe en 1993\",\n  \"text\": \"Quel club a remporté la Ligue des champions de l’UEFA en 1993 ?\",\n  \"image\": \"\",\n  \"position\": 11,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"AC Milan\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"FC Barcelone\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Olympique de Marseille\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Ajax Amsterdam\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 12 - Istanbul 2005",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Istanbul 2005\",\n  \"text\": \"Quel club a remporté la Ligue des champions en 2005 après avoir été mené 3-0 à la mi-temps de la finale ?\",\n  \"image\": \"\",\n  \"position\": 12,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"AC Milan\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Liverpool FC\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Chelsea FC\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Juventus\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 13 - Munich 2012",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Munich 2012\",\n  \"text\": \"Quel club a remporté la Ligue des champions en 2012 face au Bayern Munich ?\",\n  \"image\": \"\",\n  \"position\": 13,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Real Madrid\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Manchester United\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"FC Barcelone\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Chelsea FC\",\n      \"isCorrect\": true\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 14 - Lisbonne 2020",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Lisbonne 2020\",\n  \"text\": \"Quel club a battu le Paris Saint-Germain en finale de Ligue des champions en 2020 ?\",\n  \"image\": \"\",\n  \"position\": 14,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Bayern Munich\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Liverpool FC\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Real Madrid\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Manchester City\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 15 - La surprise de 2004",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"La surprise de 2004\",\n  \"text\": \"Avec quel club José Mourinho a-t-il remporté la Ligue des champions en 2004 ?\",\n  \"image\": \"\",\n  \"position\": 15,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Chelsea FC\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Inter Milan\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"FC Porto\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Benfica\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 16 - Les Invincibles",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Les Invincibles\",\n  \"text\": \"Quel club a terminé la saison 2003-2004 de Premier League sans perdre un seul match ?\",\n  \"image\": \"\",\n  \"position\": 16,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Manchester United\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Arsenal FC\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Liverpool FC\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Chelsea FC\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 17 - Ballon d’Or 2007",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Ballon d’Or 2007\",\n  \"text\": \"Quel joueur a remporté le Ballon d’Or masculin en 2007 ?\",\n  \"image\": \"\",\n  \"position\": 17,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Kaká\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Cristiano Ronaldo\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Lionel Messi\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Ronaldinho\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 18 - L’exploit anglais",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"L’exploit anglais\",\n  \"text\": \"Quel club a remporté la Premier League lors de la saison 2015-2016 ?\",\n  \"image\": \"\",\n  \"position\": 18,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Tottenham Hotspur\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Arsenal FC\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Leicester City\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Manchester City\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 19 - Soulier d’or 2014",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Soulier d’or 2014\",\n  \"text\": \"Quel joueur a terminé meilleur buteur de la Coupe du monde masculine 2014 ?\",\n  \"image\": \"\",\n  \"position\": 19,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Thomas Müller\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"James Rodríguez\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Lionel Messi\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Neymar\",\n      \"isCorrect\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question 20 - La surprise de 1992",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"La surprise de 1992\",\n  \"text\": \"Quelle sélection a remporté l’EURO masculin 1992 après avoir été repêchée pour participer au tournoi ?\",\n  \"image\": \"\",\n  \"position\": 20,\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Suède\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Allemagne\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Pays-Bas\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Danemark\",\n      \"isCorrect\": true\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question créée\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const id = pm.response.json().id;",
+              "    pm.test(\"Identifiant renvoyé\", () => pm.expect(id).to.be.a(\"number\"));",
+              "    if (!Number.isInteger(id) || id < 1) pm.execution.setNextRequest(null);",
+              "} else { pm.execution.setNextRequest(null); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vérifier le quiz (20 questions, aucun score)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/quiz-info",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "quiz-info"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "    const info = pm.response.json();",
+              "    pm.test(\"20 questions\", () => pm.expect(info.size).to.equal(20));",
+              "    pm.test(\"Aucune participation\", () => pm.expect(info.scores).to.deep.equal([]));",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
